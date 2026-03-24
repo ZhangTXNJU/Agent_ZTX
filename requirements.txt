@@ -25,6 +25,16 @@ loguru>=0.7.0
 # HTTP 请求库(OpenAI SDK 依赖)
 httpx>=0.25.0
 
+# Function Calling 功能依赖(Feature 003)
+# 网页解析,用于从中国气象局抓取天气数据
+beautifulsoup4>=4.12.0
+
+# HTML/XML 解析器(BeautifulSoup 依赖)
+lxml>=5.0.0
+
+# 备用HTTP库,用于天气数据获取
+requests>=2.31.0
+
 # Testing
 # pytest 测试框架
 pytest>=8.0.0

@@ -1,0 +1,72 @@
+{
+  "beijing": {
+    "city": "北京",
+    "city_code": "101010100",
+    "date": "2026-03-24",
+    "weather": "晴",
+    "temperature": {
+      "current": 18,
+      "high": 22,
+      "low": 8
+    },
+    "wind": {
+      "direction": "西南风",
+      "level": "3级"
+    },
+    "humidity": "45%",
+    "air_quality": {
+      "aqi": 65,
+      "level": "良",
+      "pm25": 45
+    },
+    "tips": "天气较好,适合户外活动"
+  },
+  "shanghai": {
+    "city": "上海",
+    "city_code": "101020100",
+    "date": "2026-03-24",
+    "weather": "多云",
+    "temperature": {
+      "current": 20,
+      "high": 24,
+      "low": 15
+    },
+    "wind": {
+      "direction": "东南风",
+      "level": "2级"
+    },
+    "humidity": "60%",
+    "air_quality": {
+      "aqi": 78,
+      "level": "良",
+      "pm25": 56
+    },
+    "tips": "空气质量良好"
+  },
+  "guangzhou": {
+    "city": "广州",
+    "city_code": "101280101",
+    "date": "2026-03-24",
+    "weather": "小雨",
+    "temperature": {
+      "current": 22,
+      "high": 25,
+      "low": 19
+    },
+    "wind": {
+      "direction": "南风",
+      "level": "2级"
+    },
+    "humidity": "85%",
+    "air_quality": {
+      "aqi": 55,
+      "level": "良",
+      "pm25": 38
+    },
+    "tips": "有降雨,出门记得带伞"
+  },
+  "error_city": {
+    "error": "城市不存在或数据获取失败",
+    "error_code": "CITY_NOT_FOUND"
+  }
+}

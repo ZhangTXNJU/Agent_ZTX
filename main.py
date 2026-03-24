@@ -27,8 +27,9 @@ def main():
     1. 加载配置(从 .env 文件)
     2. 初始化日志系统
     3. 创建 LLM 客户端
-    4. 启动 CLI 交互界面
-    5. 优雅退出并清理资源
+    4. 询问用户是否恢复上次会话
+    5. 启动 CLI 交互界面
+    6. 优雅退出并清理资源
     """
     try:
         # 导入模块
@@ -36,6 +37,10 @@ def main():
         from src.core.logger import setup_logger
         from src.llm.client import LLMClient
         from src.cli.interface import CLIInterface
+        from src.storage import FileStorage
+        
+        # 导入工具(会自动注册到tool_registry)
+        import src.tools.weather  # noqa: F401
         
         print("🤖 AI Agent 启动中...")
         
@@ -58,11 +63,38 @@ def main():
             max_tokens=config.openai_max_tokens
         )
         
-        # 4. 创建并运行 CLI 界面
+        # 4. 检查是否有历史会话
+        storage = FileStorage()
+        latest_session = storage.get_latest_session_id()
+        resume_session = None
+        
+        if latest_session:
+            print(f"\n💡 发现上次会话: {latest_session}")
+            print("   [1] 继续上次的对话(AI会记住之前的内容)")
+            print("   [2] 开始新的对话")
+            
+            choice = input("\n请选择 (1/2, 默认为1): ").strip()
+            
+            if choice == "" or choice == "1":
+                resume_session = latest_session
+                print(f"✅ 将恢复会话: {latest_session}\n")
+                logger.info(f"恢复会话: {latest_session}")
+            else:
+                print("✅ 开始新会话\n")
+                logger.info("开始新会话")
+        
+        # 5. 创建并运行 CLI 界面(启用Agent模式)
         cli = CLIInterface(
             llm_client=llm_client,
-            system_prompt=config.system_prompt
+            system_prompt=config.system_prompt,
+            storage=storage,
+            resume_session=resume_session,  # 传入要恢复的会话ID
+            use_agent=True  # 启用Agent模式,支持Function Calling
         )
+        
+        print("🔧 功能增强: 已启用天气查询功能!")
+        print("   你可以问我: '今天天气怎么样?' 或 '上海的天气如何?'\n")
+        
         cli.run()
         
         logger.info("AI Agent 正常退出")
