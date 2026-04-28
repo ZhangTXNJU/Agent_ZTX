@@ -131,8 +131,16 @@ class AgentExecutor:
                     tool_choice="auto"
                 )
             except Exception as e:
-                logger.error(f"LLM调用失败: {e}")
-                return f"抱歉,调用AI服务时出现错误: {str(e)}"
+                # 详细记录异常信息，但避免中文输出到控制台
+                error_type = type(e).__name__
+                error_msg = str(e)
+                
+                # 只在日志文件中记录详细信息（文件是UTF-8编码）
+                logger.error(f"LLM API调用失败 - 类型: {error_type}")
+                logger.error(f"错误详情: {error_msg}")
+                
+                # 返回安全的ASCII错误消息
+                return f"AI服务调用失败，请检查网络连接和API配置。错误类型: {error_type}"
             
             # Step 2: 检查是否需要调用工具
             tool_calls_data = response.get("tool_calls")

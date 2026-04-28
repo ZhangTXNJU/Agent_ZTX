@@ -1,7 +1,7 @@
 # ==========================================
 # AI Agent 学习项目 - Python 依赖清单
 # ==========================================
-# 最后更新: 2026-03-23
+# 最后更新: 2026-04-02
 # Python 版本: 3.9+
 # ==========================================
 
@@ -34,6 +34,31 @@ lxml>=5.0.0
 
 # 备用HTTP库,用于天气数据获取
 requests>=2.31.0
+
+# Web服务 (Feature 005)
+# FastAPI Web框架,提供REST API和WebSocket支持
+fastapi>=0.104.0
+
+# ASGI服务器,生产级异步服务器
+uvicorn[standard]>=0.24.0
+
+# WebSocket支持
+websockets>=12.0
+
+# ==========================================
+# RAG (Retrieval-Augmented Generation)
+# ==========================================
+# LangChain框架，提供RAG工具链
+langchain>=0.1.0
+
+# 向量数据库（本地嵌入式）
+chromadb>=0.4.0
+
+# Token计数工具
+tiktoken>=0.5.0
+
+# 文档加载和文本分割
+langchain-community>=0.0.20
 
 # Testing
 # pytest 测试框架

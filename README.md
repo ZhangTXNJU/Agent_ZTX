@@ -218,10 +218,20 @@ pytest tests/unit/test_llm.py::test_basic_chat
 
 ## 📝 文档
 
+### 快速开始文档
+- **📋 项目状态**: `PROJECT_STATUS.md` - **新会话必读**，项目当前进展、已完成功能、运行方法、已知问题
+- **🛠️ 技术栈清单**: `TECH_STACK.md` - 所有使用的技术、框架、工具和选型理由
+
+### 开发文档
 - **学习笔记**: `docs/learning-notes/` - 每个阶段的学习总结
 - **设计文档**: `docs/design/` - 模块设计和架构说明
 - **API 文档**: `docs/api/` - 自动生成的 API 参考
 - **宪章文档**: `.specify/memory/constitution.md` - 项目核心原则
+
+### SpecKit 规范
+- **功能规范**: `specs/005-web-multiuser-architecture/spec.md`
+- **实现计划**: `specs/005-web-multiuser-architecture/plan.md`
+- **API 契约**: `specs/005-web-multiuser-architecture/contracts/`
 
 ## 🛠️ 开发工具
 

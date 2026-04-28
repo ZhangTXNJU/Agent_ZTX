@@ -1,0 +1,259 @@
+openapi: 3.0.3
+info:
+  title: Web Multi-User Architecture API
+  description: REST API for session management and health checks
+  version: 1.0.0
+  contact:
+    name: AI Agent Learning Project
+    
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+  - url: https://api.example.com
+    description: Production server
+
+paths:
+  /health:
+    get:
+      summary: Health Check
+      description: Check if the API server is running
+      operationId: healthCheck
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+                  timestamp:
+                    type: string
+                    format: date-time
+                    example: "2026-03-26T10:00:00Z"
+
+  /sessions:
+    post:
+      summary: Create Session
+      description: Create a new chat session
+      operationId: createSession
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                metadata:
+                  type: object
+                  description: Optional metadata (e.g., user agent, IP)
+      responses:
+        '201':
+          description: Session created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebSession'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /sessions/{session_id}:
+    get:
+      summary: Get Session
+      description: Retrieve session metadata
+      operationId: getSession
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+      responses:
+        '200':
+          description: Session found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebSession'
+        '404':
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      summary: Delete Session
+      description: Delete a session and its message history
+      operationId: deleteSession
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Session deleted successfully
+        '404':
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /sessions/{session_id}/messages:
+    get:
+      summary: Get Message History
+      description: Retrieve all messages in a session
+      operationId: getMessages
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+          description: Maximum number of messages to return
+      responses:
+        '200':
+          description: Message history retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session_id:
+                    type: string
+                    format: uuid
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Message'
+        '404':
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    WebSession:
+      type: object
+      required:
+        - session_id
+        - created_at
+        - last_active_at
+        - message_count
+      properties:
+        session_id:
+          type: string
+          format: uuid
+          description: Session unique identifier
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        created_at:
+          type: string
+          format: date-time
+          description: Session creation timestamp (UTC)
+          example: "2026-03-26T10:00:00Z"
+        last_active_at:
+          type: string
+          format: date-time
+          description: Last activity timestamp (UTC)
+          example: "2026-03-26T10:30:00Z"
+        message_count:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Total message count (0-100)
+          example: 5
+        metadata:
+          type: object
+          nullable: true
+          description: Optional metadata
+          example: { "user_agent": "Mozilla/5.0" }
+
+    Message:
+      type: object
+      required:
+        - message_id
+        - session_id
+        - role
+        - content
+        - timestamp
+      properties:
+        message_id:
+          type: string
+          format: uuid
+          description: Message unique identifier
+          example: "msg-123456"
+        session_id:
+          type: string
+          format: uuid
+          description: Parent session ID
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        role:
+          type: string
+          enum: [user, assistant, tool]
+          description: Message role
+          example: "user"
+        content:
+          type: string
+          minLength: 1
+          maxLength: 10000
+          description: Message content
+          example: "北京的天气怎么样？"
+        timestamp:
+          type: string
+          format: date-time
+          description: Message timestamp (UTC)
+          example: "2026-03-26T10:00:00Z"
+        tool_calls:
+          type: array
+          nullable: true
+          description: Tool calls (assistant messages only)
+          items:
+            type: object
+        tool_call_id:
+          type: string
+          nullable: true
+          description: Related tool_call ID (tool messages only)
+          example: "call_abc123"
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Error code
+          example: "SESSION_NOT_FOUND"
+        message:
+          type: string
+          description: Human-readable error message
+          example: "Session not found"
+        details:
+          type: string
+          nullable: true
+          description: Additional error details
+          example: "Session a1b2c3d4-... does not exist or has expired"
